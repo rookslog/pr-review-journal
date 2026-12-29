@@ -243,10 +243,13 @@ reaction author is `chatgpt-codex-connector[bot]` while the review author is
 ```bash
 formal=$(gh pr view "$PR" --json reviews \
   --jq '[.reviews[]|select(.author.login|test("codex-connector"))]|length')
-clean=$(gh api "repos/$OWNER/$REPO/issues/$PR/comments" \
-  --jq '[.[]|select((.user.login|test("codex-connector")) and (.body|test("^Codex Review")))]|length')
+clean=$(gh api --paginate "repos/$OWNER/$REPO/issues/$PR/comments" \
+  --jq '.[]|select((.user.login|test("codex-connector")) and (.body|test("^Codex Review")))|.id' | wc -l)
 echo "reviews: $((formal + clean))"
 ```
+
+This counts reviews over the whole life of the pull request; to know the latest
+commit was reviewed, use the head-SHA check in `references/monitoring.md`.
 
 Reactions are worth checking too when the count still looks wrong:
 
