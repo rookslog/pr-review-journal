@@ -221,7 +221,8 @@ Verify with a final GraphQL query that the PR's `unresolvedThreadCount` is zero 
 
 **A reviewer that found nothing may leave no review object at all.** The Codex
 connector signals "reviewed, nothing wrong" as a 👍 reaction on the PR body plus
-an issue comment beginning `Codex Review: Didn't find any major issues`. On a
+an issue comment containing `Codex Review: Didn't find any major issues`
+(newer ones start with a hidden marker line, so match the phrase, not the start). On a
 first round it may replace its initial 👀 with 👍. A formal review object is
 created **only when there are findings to attach**.
 
@@ -244,7 +245,7 @@ reaction author is `chatgpt-codex-connector[bot]` while the review author is
 formal=$(gh pr view "$PR" --json reviews \
   --jq '[.reviews[]|select(.author.login|test("codex-connector"))]|length')
 clean=$(gh api --paginate "repos/$OWNER/$REPO/issues/$PR/comments" \
-  --jq '.[]|select((.user.login|test("codex-connector")) and (.body|test("^Codex Review")))|.id' | wc -l)
+  --jq '.[]|select((.user.login|test("codex-connector")) and (.body|test("find any major issues")))|.id' | wc -l)
 echo "reviews: $((formal + clean))"
 ```
 
